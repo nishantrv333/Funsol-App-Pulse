@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Funsol App Pulse</title>
+<meta name="claude:search" content="A tabbed app performance dashboard built on public Google Play data for 28 apps and 1,224 recent user reviews. Tabs show which apps are slipping, what unhappy users complain about, how each release landed, how review replies perform, country differences, recommended actions and data checks. White page, black type and a yellow highlight with interactive bar and dot charts; similar to an app store analytics or review intelligence dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#5f5f5f,#a9a9a9);--line:light-dark(#e6e6e6,#2c2c2c);--soft:light-dark(#f5f5f3,#1c1c1c);--y:#ffd936;--yk:#111;--bad:light-dark(#c2361f,#ff7a63);--good:light-dark(#1d6b45,#6fd19c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1;font-weight:700}h2{font-size:clamp(28px,3.6vw,42px);max-width:24ch}h3{font-size:16px;margin-bottom:10px}
+p{margin:0}button{font:inherit;color:inherit}a{color:inherit;text-decoration-color:var(--y);text-decoration-thickness:3px;text-underline-offset:3px}.mute{color:var(--mute)}.small{font-size:13px}.bad{color:var(--bad)}.good{color:var(--good)}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+.hd{display:flex;align-items:center;gap:16px;padding-block:12px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:18px;display:flex;align-items:center;gap:10px;flex:none}.brand i{width:14px;height:14px;background:var(--y);border-radius:3px;display:block}
+.tabs{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 13px;min-height:42px;font-size:13.5px;cursor:pointer}
+.tabs button:hover{border-color:var(--ink)}.tabs button[aria-selected=true]{background:var(--y);color:var(--yk);border-color:var(--y);font-weight:600}
+.tabs button:focus-visible,.chip:focus-visible,.nav button:focus-visible,th button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@media(max-width:900px){header{position:static}}@media(max-width:700px){.tabs{flex-basis:100%}}
+</style>
+<header><div class="wrap hd">
+  <div class="brand"><i></i>Funsol App Pulse</div>
+  <div class="tabs" role="tablist" aria-label="Sections" id="tabs">
+    <button role="tab" id="t-overview" data-p="overview">Overview</button>
+    <button role="tab" id="t-portfolio" data-p="portfolio">Portfolio</button>
+    <button role="tab" id="t-complaints" data-p="complaints">Complaints</button>
+    <button role="tab" id="t-releases" data-p="releases">Releases</button>
+    <button role="tab" id="t-replies" data-p="replies">Replies</button>
+    <button role="tab" id="t-markets" data-p="markets">Markets</button>
+    <button role="tab" id="t-actions" data-p="actions">What I'd do first</button>
+    <button role="tab" id="t-checks" data-p="checks">Data checks</button>
+    <button role="tab" id="t-method" data-p="method">Method</button>
+  </div>
+</div></header>
+
+<style>
+main{padding-block:clamp(24px,4vw,44px) 40px}
+section[role=tabpanel]{animation:fade .25s ease}@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.lead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 32px;margin-bottom:26px}.lead p{color:var(--mute);max-width:46ch}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:28px}
+.kpi{background:var(--soft);border-radius:12px;padding:16px 18px}.kpi b{display:block;font-size:clamp(28px,3.2vw,40px);line-height:1.05}.kpi span{font-size:13px;color:var(--mute)}
+.kpi.hl{background:var(--y);color:var(--yk)}.kpi.hl span{color:#3a3a3a}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:20px;align-items:start}@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.next{margin-top:26px;display:flex;justify-content:flex-end}.next button{border:0;background:var(--ink);color:var(--bg);border-radius:999px;padding:10px 20px;min-height:44px;cursor:pointer;font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 14px;min-height:40px;font-size:14px;cursor:pointer}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bars{display:grid;gap:10px}.bar{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 4.5em;gap:12px;align-items:center;font-size:14px}
+.trk{height:22px;background:var(--soft);border-radius:6px;overflow:hidden}.trk i{display:block;height:100%;background:var(--ink);border-radius:6px;animation:grow .6s ease-out}.trk i.y{background:var(--y)}.trk i.r{background:var(--bad)}
+@keyframes grow{from{width:0}}.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+</style>
+<main class="wrap">
+
+<style>
+.db .row{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr) 4.5em;align-items:center;gap:14px;padding:10px 8px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:8px;width:100%;text-align:left;background:none;border-inline:0;border-top:0}
+.db .row:hover{background:var(--soft)}.db .lab{font-size:14px;font-weight:500}.db .lab small{display:block;color:var(--mute);font-weight:400;font-size:12px}
+.db .trk2{position:relative;height:24px}.db .trk2::before{content:"";position:absolute;inset:11px 0 auto;height:2px;background:var(--line)}
+.db .seg{position:absolute;top:9px;height:6px;border-radius:3px;background:var(--bad);opacity:.35}.db .seg.up{background:var(--good)}
+.db .dot{position:absolute;top:4px;width:16px;height:16px;border-radius:50%;margin-left:-8px}.db .st{background:var(--bg);border:3px solid var(--mute)}.db .rc{background:var(--y);border:3px solid var(--ink)}
+.db .gap{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.ax{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr) 4.5em;gap:14px;font-size:12px;color:var(--mute);padding-inline:8px}.ax div:nth-child(2){position:relative;height:18px}.ax span{position:absolute;transform:translateX(-50%)}.ax span:first-child{transform:none}.ax span:last-child{transform:translateX(-100%)}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--mute);margin-bottom:8px}.key i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:6px}
+@media(max-width:600px){.db .row,.ax{grid-template-columns:minmax(0,1fr) 4em}.db .trk2{grid-column:1/-1;grid-row:2}.ax div:first-child,.ax div:last-child{display:none}.ax div:nth-child(2){grid-column:1/-1}}
+</style>
+<section role="tabpanel" id="overview" aria-labelledby="t-overview" hidden>
+  <div class="lead"><h2>Most apps are healthy. Three need attention, mainly because of ads.</h2><p>Last 90 days of reviews vs the rating on Google Play. Click an app to see its versions.</p></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="card">
+    <div class="key"><span><i style="border:3px solid var(--mute)"></i>Store rating</span><span><i style="background:var(--y);border:3px solid var(--ink)"></i>Last 90 days of reviews</span></div>
+    <div class="ax"><div></div><div><span style="left:0">1★</span><span style="left:25%">2★</span><span style="left:50%">3★</span><span style="left:75%">4★</span><span style="left:100%">5★</span></div><div></div></div>
+    <div class="db" id="hero"></div>
+    <p class="note">People who write reviews are harsher than people who only tap stars, so compare apps with each other: GeoVPN and Caller Name Announcer run above their rating.</p>
+  </div>
+  <div class="next"><button data-go="portfolio">Next: Portfolio →</button></div>
+</section>
+
+<style>
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+th button{border:0;background:none;color:var(--mute);font-size:13px;font-weight:600;cursor:pointer;padding:4px 0;min-height:32px}th button[aria-sort]{color:var(--ink)}
+.pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;background:var(--soft);color:var(--mute);white-space:nowrap}
+.more{margin-top:12px;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 16px;min-height:40px;cursor:pointer;font-size:14px}
+</style>
+<section role="tabpanel" id="portfolio" aria-labelledby="t-portfolio" hidden>
+  <div class="lead"><h2>Utility Spark brings 9 in 10 installs</h2><p>28 apps across 4 Google Play accounts, about 110M installs on the 3 confirmed ones.</p></div>
+  <div class="grid2">
+    <div class="card"><h3>Installs by account</h3><div class="bars" id="acct"></div><p class="note">Black = Global Private Networks: not named as Funsol on Google Play, but it shares Funsol's ad file and uses the same review-reply templates word for word.</p></div>
+    <div class="card"><h3>Apps <span class="mute small">(click a column to sort)</span></h3>
+      <div class="scroll"><table id="score"><thead><tr>
+        <th><button data-k="title">App</button></th><th class="n"><button data-k="installs_estimate">Installs</button></th>
+        <th class="n"><button data-k="rating">Rating</button></th><th class="n"><button data-k="one_star_share">1★ share</button></th>
+        <th class="n"><button data-k="gap_vs_peers">vs rivals</button></th></tr></thead><tbody></tbody></table></div>
+      <button class="more" id="moreApps">Show all 28 apps</button></div>
+  </div>
+  <div class="next"><button data-go="complaints">Next: Complaints →</button></div>
+</section>
+
+<style>
+.quote{background:var(--soft);border-radius:12px;padding:18px 20px}.quote .pill{background:var(--bg)}.quote p{font-size:17px;margin:8px 0 10px}
+.nav{display:flex;gap:8px;align-items:center;margin-top:10px}.nav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:18px}
+</style>
+<section role="tabpanel" id="complaints" aria-labelledby="t-complaints" hidden>
+  <div class="lead"><h2>Ads are the #1 complaint</h2><p>What 1 and 2-star reviews talk about. Pick an app.</p></div>
+  <div class="chips" id="cpick"></div>
+  <div class="grid2">
+    <div class="card"><h3 id="ctitle"></h3><div class="bars" id="themes"></div><p class="note">A review can mention more than one thing.</p></div>
+    <div class="card"><h3>In users' words</h3><div id="qbox"></div></div>
+  </div>
+  <div class="next"><button data-go="releases">Next: Releases →</button></div>
+</section>
+
+<style>
+.vrow{display:grid;grid-template-columns:5em minmax(0,1fr) 9em;gap:12px;align-items:center;font-size:14px;padding:8px 0;border-bottom:1px solid var(--line)}
+.vrow .trk{height:12px;margin:2px 0}.flag{font-size:12px;font-weight:600;color:var(--bad)}
+svg text{fill:var(--mute);font:12px Poppins,Arial,sans-serif}
+</style>
+<section role="tabpanel" id="releases" aria-labelledby="t-releases" hidden>
+  <div class="lead"><h2>Two updates made ratings drop</h2><p>Phone Clone 1.30 and PDF Reader 4.0.40 each scored over half a star below the version before.</p></div>
+  <div class="chips" id="vpick"></div>
+  <div class="grid2">
+    <div class="card"><h3 id="vtitle"></h3>
+      <div class="key"><span><i style="background:var(--ink);border-radius:2px"></i>Average stars</span><span><i style="background:var(--bad);border-radius:2px"></i>1-star share</span></div>
+      <div id="vbars"></div></div>
+    <div class="card"><h3>Stars week by week</h3><svg id="wk" width="100%" height="200" role="img" aria-label="Weekly average stars"></svg><p class="note" id="wknote"></p></div>
+  </div>
+  <div class="next"><button data-go="replies">Next: Replies →</button></div>
+</section>
+
+<section role="tabpanel" id="replies" aria-labelledby="t-replies" hidden>
+  <div class="lead"><h2>Replies are fast. A few templates need fixing.</h2><p>Most reviews get an answer within a day. Some auto-replies ask unhappy users for 5 stars or show broken text.</p></div>
+  <div class="kpis" id="rkpis"></div>
+  <div class="grid2">
+    <div class="card"><h3>Share of reviews answered</h3><div class="bars" id="rep"></div></div>
+    <div class="card"><h3>Replies to fix</h3><div id="mbox"></div></div>
+  </div>
+  <div class="next"><button data-go="markets">Next: Markets →</button></div>
+</section>
+
+<style>.mk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}@media(max-width:760px){.mk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mk .card b{font-size:34px;display:block;line-height:1.1}.mk .trk{height:10px;margin:10px 0 4px}</style>
+<section role="tabpanel" id="markets" aria-labelledby="t-markets" hidden>
+  <div class="lead"><h2>Each country sees a different star mix</h2><p>PDF Reader has the same 173,062 ratings everywhere, but the share of 1-star ratings changes by country.</p></div>
+  <div class="mk" id="mk"></div>
+  <p class="note">So: track ratings per country, and never add star charts from different countries together.</p>
+  <div class="next"><button data-go="actions">Next: What I'd do first →</button></div>
+</section>
+
+<style>.acts{display:grid;gap:10px}.act{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.act .n{width:44px;height:44px;border-radius:50%;background:var(--y);color:var(--yk);display:grid;place-items:center;font-weight:700}.act h3{margin:2px 0 4px}.act p{font-size:14px;color:var(--mute)}</style>
+<section role="tabpanel" id="actions" aria-labelledby="t-actions" hidden>
+  <div class="lead"><h2>Five things to do first</h2><p>Ordered by how many users each one helps and how easy it is to test.</p></div>
+  <div class="acts">
+    <div class="act"><span class="n">1</span><div><h3>A/B test lighter ads on Auto Clicker and Universal TV Remote</h3><p>No full-screen ad on first open or between screens. Keep it only if ad revenue per user holds while 1-star reviews and day-1 drop-off fall.</p></div></div>
+    <div class="act"><span class="n">2</span><div><h3>Pause a rollout when a new version drops half a star</h3><p>Would have caught Phone Clone 1.30 and PDF Reader 4.0.40. Check daily per version.</p></div></div>
+    <div class="act"><span class="n">3</span><div><h3>Fix the reply templates</h3><p>Never ask a 1 or 2-star reviewer for 5 stars, fix the app-name and emoji fields, and answer Recover Deleted Messages' 43 unanswered complaints.</p></div></div>
+    <div class="act"><span class="n">4</span><div><h3>Show the price before the paywall</h3><p>1 in 10 unhappy reviews is about money: surprise subscriptions and refunds.</p></div></div>
+    <div class="act"><span class="n">5</span><div><h3>Report ratings by country</h3><p>And find out why Edge Lighting (10M+ installs) shows no US rating.</p></div></div>
+    <div class="act" style="background:var(--soft);border-color:var(--soft)"><span class="n" style="background:var(--ink);color:var(--bg)">→</span><div><h3>My first month with Funsol's own data</h3><p>Connect this to Play Console, Firebase and ad revenue, so the same view tracks retention, crashes and revenue per app every week.</p></div></div>
+  </div>
+  <div class="next"><button data-go="checks">Next: Data checks →</button></div>
+</section>
+
+<style>.dq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start}@media(max-width:800px){.dq{grid-template-columns:minmax(0,1fr)}}.dq details{border:1px solid var(--line);border-radius:10px;padding:10px 14px}.dq summary{cursor:pointer;display:flex;gap:12px;align-items:center;font-size:14px;min-height:28px}
+.stat{font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;flex:none;width:5em;text-align:center}.stat.PASS{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}.stat.WARN{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}.stat.INFO{background:var(--soft);color:var(--mute)}
+.dq details p{font-size:13px;color:var(--mute);margin-top:8px}</style>
+<section role="tabpanel" id="checks" aria-labelledby="t-checks" hidden>
+  <div class="lead"><h2>16 checks before any number was used</h2><p>Click a check to see what it found.</p></div>
+  <div class="kpis" id="dqk"></div>
+  <div class="chips" id="dqpick"></div>
+  <div class="dq" id="dq"></div>
+  <div class="next"><button data-go="method">Next: Method →</button></div>
+</section>
+
+<style>.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}@media(max-width:860px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.steps div{background:var(--soft);border-radius:12px;padding:16px}.steps b{display:block;margin-bottom:4px}.steps span{font-size:14px;color:var(--mute)}
+.meta{display:grid;gap:6px;margin-top:22px;font-size:14px}.meta a{color:inherit;text-decoration-color:var(--y);text-decoration-thickness:3px;text-underline-offset:3px}</style>
+<section role="tabpanel" id="method" aria-labelledby="t-method" hidden>
+  <div class="lead"><h2>How it was built</h2><p>Public data only, every step in code you can re-run.</p></div>
+  <div class="steps">
+    <div><b>1. Collect</b><span>28 Play Store listings and 1,224 recent reviews</span></div>
+    <div><b>2. Clean</b><span>Python: one row per app and per review, no reviewer names</span></div>
+    <div><b>3. Analyse</b><span>11 SQL queries in DuckDB, plus an Excel workbook</span></div>
+    <div><b>4. Check</b><span>16 data-quality tests before publishing</span></div>
+  </div>
+  <div class="meta">
+    <p><b>Source:</b> Google Play (US storefront), read 13 Dec 2026.</p>
+    <p><b>Keep in mind:</b> reviews are the newest per app, and people who write reviews are harsher than people who only tap stars.</p>
+    <p><b>Built by</b> Nishant Vatnal · <a href="https://www.linkedin.com/in/nishant-vatnal">LinkedIn</a> · <a href="https://github.com/nishantrv333">GitHub</a></p>
+  </div>
+</section>
+</main>
+
+<script src="data.js"></script>
+<script>
+{
+const D = window.PULSE, $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct = (v, d = 0) => v == null ? '–' : (v * 100).toFixed(d) + '%';
+const big = n => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'K' : String(n);
+const short = t => String(t).split(/ - |: /)[0];
+const day = v => String(v ?? '').slice(0, 10);
+const bar = (label, v, max, txt, cls = '') => `<div class="bar"><span>${esc(label)}</span><span class="trk"><i class="${cls}" style="width:${Math.max(1, v / max * 100).toFixed(1)}%"></i></span><b>${esc(txt)}</b></div>`;
+const T = D.totals;
+
+/* ---------- tabs ---------- */
+const tabs = [...document.querySelectorAll('[role=tab]')], ids = tabs.map(t => t.dataset.p);
+const show = id => {
+  if (!ids.includes(id)) id = 'overview';
+  tabs.forEach(t => t.setAttribute('aria-selected', t.dataset.p === id));
+  tabs.find(t => t.dataset.p === id).scrollIntoView({block: 'nearest', inline: 'nearest'});
+  document.querySelectorAll('[role=tabpanel]').forEach(p => p.hidden = p.id !== id);
+  (render[id] || (() => {}))();
+  if (location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id);
+  window.scrollTo({top: 0});
+};
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('[role=tab]'); if (b) show(b.dataset.p); });
+$('#tabs').addEventListener('keydown', e => {
+  const i = tabs.indexOf(document.activeElement); if (i < 0 || !['ArrowRight', 'ArrowLeft'].includes(e.key)) return;
+  const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; n.focus(); show(n.dataset.p);
+});
+document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) show(b.dataset.go); });
+addEventListener('hashchange', () => show(location.hash.slice(1)));
+
+const render = {};
+
+/* ---------- overview ---------- */
+const slipping = D.recent_vs_store.filter(r => r.gap <= -0.5);
+$('#kpis').innerHTML = [
+  ['', big(T.installs_confirmed), 'installs across 3 Funsol accounts'],
+  ['', pct(T.reply_rate), 'of reviews answered, usually within a day'],
+  ['hl', slipping.length, 'apps need attention'],
+  ['', pct(D.themes_overall[0].share_of_low_reviews), 'of complaints are about ads'],
+].map(([c, b, s]) => `<div class="kpi ${c}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+const x = v => ((v - 1) / 4 * 100).toFixed(2) + '%';
+render.overview = () => {
+  $('#hero').innerHTML = D.recent_vs_store.filter(r => r.store_rating != null).map(r => {
+    const a = Math.min(r.store_rating, r.recent_avg), b = Math.max(r.store_rating, r.recent_avg);
+    const acc = (D.apps.find(z => z.package === r.package) || {}).account;
+    return `<button class="row" data-app="${esc(r.title)}" title="Store ${r.store_rating} · recent ${r.recent_avg}"><span class="lab">${esc(short(r.title))}<small>${r.reviews_90d} recent reviews${acc === 'Global Private Networks' ? ' · linked account' : ''}</small></span>
+    <span class="trk2"><span class="seg ${r.gap > 0 ? 'up' : ''}" style="left:${x(a)};width:calc(${x(b)} - ${x(a)})"></span>
+    <span class="dot st" style="left:${x(r.store_rating)}"></span><span class="dot rc" style="left:${x(r.recent_avg)}"></span></span>
+    <span class="gap ${r.gap <= -0.5 ? 'bad' : r.gap > 0 ? 'good' : ''}">${r.gap > 0 ? '+' : ''}${r.gap.toFixed(1)}</span></button>`;
+  }).join('');
+};
+$('#hero').addEventListener('click', e => {
+  const b = e.target.closest('[data-app]'); if (!b) return;
+  if (vApps.includes(b.dataset.app)) cur = b.dataset.app; show('releases');
+});
+
+/* ---------- portfolio ---------- */
+let sortK = 'installs_estimate', sortDir = -1, allApps = false;
+render.portfolio = () => {
+  const mx = Math.max(...D.portfolio_by_account.map(a => a.install_estimate));
+  $('#acct').innerHTML = D.portfolio_by_account.map(a => bar(a.account, a.install_estimate, mx, big(a.install_estimate), a.attribution === 'linked' ? '' : 'y')).join('');
+  const rows = [...D.app_scorecard].sort((p, q) => {
+    const a = p[sortK], b = q[sortK]; if (a == null) return 1; if (b == null) return -1;
+    return (typeof a === 'string' ? a.localeCompare(b) : a - b) * sortDir;
+  }).slice(0, allApps ? 99 : 10);
+  $('#score tbody').innerHTML = rows.map(r => `<tr><td>${esc(r.title)}<br><span class="pill">${esc(r.account)}</span></td>
+    <td class="n">${big(r.installs_estimate)}</td><td class="n">${r.rating == null ? '<span class="mute">–</span>' : r.rating.toFixed(2)}</td>
+    <td class="n">${pct(r.one_star_share)}</td><td class="n ${r.gap_vs_peers == null ? 'mute' : r.gap_vs_peers < 0 ? 'bad' : 'good'}">${r.gap_vs_peers == null ? '–' : (r.gap_vs_peers > 0 ? '+' : '') + r.gap_vs_peers.toFixed(2)}</td></tr>`).join('');
+  document.querySelectorAll('#score th button').forEach(b => b.dataset.k === sortK ? b.setAttribute('aria-sort', sortDir > 0 ? 'ascending' : 'descending') : b.removeAttribute('aria-sort'));
+  $('#moreApps').textContent = allApps ? 'Show top 10' : 'Show all 28 apps';
+};
+$('#score thead').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sortDir = b.dataset.k === sortK ? -sortDir : (b.dataset.k === 'title' ? 1 : -1); sortK = b.dataset.k; render.portfolio(); });
+$('#moreApps').addEventListener('click', () => { allApps = !allApps; render.portfolio(); });
+
+/* ---------- complaints ---------- */
+const TH = [['ads', 'Too many ads'], ['not_working', "Doesn't work"], ['paywall_price', 'Price / paywall'], ['positive_words_low_stars', "Says 'good', rates low"], ['compatibility', "TV / device not supported"], ['misleading', 'Fake / misleading']];
+const OV = {'Too many ads': 'Too many ads', 'Does not work / bugs': "Doesn't work", 'Paywall / price / refund': 'Price / paywall', 'Positive words, low stars': "Says 'good', rates low", 'Device / TV compatibility': 'TV / device not supported', 'Fake / misleading': 'Fake / misleading', 'Slow / battery': 'Slow / battery'};
+let capp = 'All apps', qi = 0;
+const quotes = D.quotes.filter((q, i, a) => a.findIndex(z => z.review_id === q.review_id) === i);
+render.complaints = () => {
+  const apps = ['All apps', ...D.themes_by_app.map(r => r.title)];
+  $('#cpick').innerHTML = apps.map(a => `<button class="chip" aria-pressed="${a === capp}" data-a="${esc(a)}">${esc(short(a))}</button>`).join('');
+  let rows;
+  if (capp === 'All apps') { rows = D.themes_overall.map(t => [OV[t.theme] || t.theme, t.share_of_low_reviews]); $('#ctitle').textContent = `All apps · ${T.low_reviews} unhappy reviews`; }
+  else { const r = D.themes_by_app.find(z => z.title === capp); rows = TH.map(([k, l]) => [l, r[k]]).sort((a, b) => b[1] - a[1]); $('#ctitle').textContent = `${short(capp)} · ${r.low_reviews} unhappy reviews`; }
+  const mx = Math.max(0.3, ...rows.map(r => r[1]));
+  $('#themes').innerHTML = rows.map(([l, v], i) => bar(l, v, mx, pct(v), i ? '' : 'y')).join('');
+  drawQuote();
+};
+const qList = () => { const f = quotes.filter(q => q.app === capp); return f.length ? f : quotes; };
+const drawQuote = () => {
+  const L = qList(); qi = (qi + L.length) % L.length; const q = L[qi];
+  $('#qbox').innerHTML = `<div class="quote"><span class="pill">${esc(q.theme)}</span><p>“${esc(q.text)}”</p>
+    <span class="small mute">${esc(short(q.app))} · ${'★'.repeat(q.stars)}${'☆'.repeat(5 - q.stars)} · <a href="https://play.google.com/store/apps/details?id=${encodeURIComponent(q.package)}&reviewId=${encodeURIComponent(q.review_id)}">view</a></span></div>
+    <div class="nav"><button data-q="-1" aria-label="Previous quote">‹</button><button data-q="1" aria-label="Next quote">›</button><span class="small mute">${qi + 1} of ${L.length}</span></div>`;
+};
+$('#cpick').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) { capp = b.dataset.a; qi = 0; render.complaints(); } });
+$('#qbox').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (b) { qi += +b.dataset.q; drawQuote(); } });
+
+/* ---------- releases ---------- */
+const vApps = [...new Set(D.version_health.map(v => v.title))];
+const wkBy = D.weekly_trend.reduce((m, r) => ((m[r.title] ||= []).push(r), m), {});
+let cur = vApps.find(t => t.startsWith('Phone Clone')) || vApps[0];
+render.releases = () => {
+  $('#vpick').innerHTML = vApps.map(t => `<button class="chip" aria-pressed="${t === cur}" data-t="${esc(t)}">${esc(short(t))}</button>`).join('');
+  $('#vtitle').textContent = short(cur) + ' by version';
+  const vs = D.version_health.filter(v => v.title === cur);
+  $('#vbars').innerHTML = vs.map((v, i) => {
+    const drop = i > 0 && v.avg_stars - vs[i - 1].avg_stars <= -0.5;
+    return `<div class="vrow"><b>v${esc(v.app_version)}</b><span><span class="trk" style="display:block"><i style="width:${(v.avg_stars / 5 * 100).toFixed(1)}%"></i></span><span class="trk" style="display:block"><i class="r" style="width:${(v.one_star_share * 100).toFixed(1)}%"></i></span></span>
+    <span class="small"><b>${v.avg_stars.toFixed(2)}★</b> · ${pct(v.one_star_share)} 1★${drop ? '<br><span class="flag">▼ drop</span>' : `<br><span class="mute">${v.reviews} reviews</span>`}</span></div>`;
+  }).join('');
+  drawWk();
+};
+const svg = $('#wk');
+const drawWk = () => {
+  if (svg.closest('[hidden]')) return;
+  const rows = wkBy[cur] || [], W = svg.clientWidth || 600, H = 200, L = 30, R = 10, Tp = 10, B = 26;
+  if (rows.length < 2) { svg.innerHTML = `<text x="${L}" y="40">Not enough weekly reviews for this app.</text>`; $('#wknote').textContent = ''; return; }
+  const X = i => L + i * (W - L - R) / (rows.length - 1), Y = v => Tp + (5 - v) / 4 * (H - Tp - B);
+  const grid = [1, 2, 3, 4, 5].map(v => `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${v}★</text>`).join('');
+  const step = Math.ceil(rows.length / Math.max(2, Math.floor(W / 80)));
+  const labs = rows.map((r, i) => i % step ? '' : `<text x="${X(i)}" y="${H - 6}" text-anchor="middle">${esc(new Date(day(r.week) + 'T00:00:00Z').toLocaleDateString('en-GB', {day: 'numeric', month: 'short', timeZone: 'UTC'}))}</text>`).join('');
+  svg.innerHTML = grid + labs + `<polyline points="${rows.map((r, i) => `${X(i)},${Y(r.avg_stars)}`).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>` +
+    rows.map((r, i) => `<circle cx="${X(i)}" cy="${Y(r.avg_stars)}" r="${3 + Math.min(6, Math.sqrt(r.reviews))}" fill="var(--y)" stroke="var(--ink)"><title>${esc(day(r.week))}: ${r.avg_stars}★ from ${r.reviews} reviews</title></circle>`).join('');
+  $('#wknote').textContent = 'Bigger dot = more reviews that week. Hover a dot for details.';
+};
+$('#vpick').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) { cur = b.dataset.t; render.releases(); } });
+const ro = new ResizeObserver(drawWk); ro.observe(svg);
+
+/* ---------- replies ---------- */
+const rq = D.reply_quality, leaks = rq.reduce((s, r) => s + r.package_name_in_reply, 0);
+$('#rkpis').innerHTML = [
+  ['hl', pct(T.reply_rate), 'reviews answered'], ['', Math.round(T.median_reply_h) + 'h', 'typical reply time'],
+  ['', D.misfires.length, 'complaints asked for 5★'], ['', T.emoji_code_replies + T.package_leak_replies, "replies with broken text (':pray:', app code names)"]
+].map(([c, b, s]) => `<div class="kpi ${c}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+let mi = 0;
+render.replies = () => {
+  $('#rep').innerHTML = [...rq].sort((a, b) => b.reply_rate - a.reply_rate).map(r => bar(short(r.title), r.reply_rate, 1, pct(r.reply_rate), r.reply_rate < 0.5 ? 'r' : 'y')).join('');
+  drawMis();
+};
+const drawMis = () => {
+  const L = D.misfires; mi = (mi + L.length) % L.length; const m = L[mi];
+  $('#mbox').innerHTML = `<div class="quote"><span class="pill">${esc(short(m.app))} · ${'★'.repeat(m.stars)}</span><p>“${esc(m.text)}”</p>
+    <div class="small"><b>Reply:</b> <span class="mute">“${esc(m.reply)}”</span></div></div>
+    <div class="nav"><button data-m="-1" aria-label="Previous example">‹</button><button data-m="1" aria-label="Next example">›</button><span class="small mute">${mi + 1} of ${L.length}</span></div>`;
+};
+$('#mbox').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) { mi += +b.dataset.m; drawMis(); } });
+
+/* ---------- markets ---------- */
+const NAME = {US: 'United States', GB: 'United Kingdom', PK: 'Pakistan', AE: 'UAE'};
+render.markets = () => {
+  $('#mk').innerHTML = [...D.storefront_check].sort((a, b) => b.one_star_share - a.one_star_share).map(s => `<div class="card"><span class="small mute">${esc(NAME[s.storefront] || s.storefront)}</span>
+    <b>${pct(s.one_star_share, 1)}</b><span class="small">1-star ratings</span><span class="trk" style="display:block"><i class="${s.one_star_share > 0.1 ? 'r' : 'y'}" style="width:${(s.one_star_share / 0.15 * 100).toFixed(1)}%"></i></span>
+    <span class="small mute">Rating shown ${s.rating.toFixed(2)}★</span></div>`).join('');
+};
+
+/* ---------- data checks ---------- */
+const dq = D.data_quality, cnt = s => dq.filter(c => c.status === s).length;
+$('#dqk').innerHTML = [['hl', dq.length, 'checks run'], ['', cnt('PASS'), 'passed'], ['', cnt('WARN'), 'found an issue and fixed it'], ['', cnt('INFO'), 'for information']]
+  .map(([c, b, s]) => `<div class="kpi ${c}"><b>${b}</b><span>${s}</span></div>`).join('');
+let dqf = 'All';
+render.checks = () => {
+  $('#dqpick').innerHTML = ['All', 'PASS', 'WARN', 'INFO'].map(f => `<button class="chip" aria-pressed="${f === dqf}" data-f="${f}">${f === 'All' ? 'All' : f[0] + f.slice(1).toLowerCase()}</button>`).join('');
+  $('#dq').innerHTML = dq.filter(c => dqf === 'All' || c.status === dqf).map(c => `<details><summary><span class="stat ${esc(c.status)}">${esc(c.status[0] + c.status.slice(1).toLowerCase())}</span>${esc(c.check)}</summary><p>${esc(c.detail)}</p></details>`).join('');
+};
+$('#dqpick').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { dqf = b.dataset.f; render.checks(); } });
+
+show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>

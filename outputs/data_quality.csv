@@ -1,0 +1,17 @@
+check,scope,status,detail
+Duplicate reviews removed,reviews,PASS,1264 raw rows -> 1224 unique review IDs (40 duplicates dropped)
+Stars are whole numbers 1-5,reviews,PASS,all stars inside 1-5
+No review dated after the snapshot,reviews,PASS,latest review 2026-12-12 13:13 UTC
+Every reply comes after its review,reviews,WARN,"11 of 934 replies are older than the review: the store dates a review by its last edit, so these users edited after the developer answered (one says 'taking 3 stars from my review'); reply-time stats leave them out"
+App version present on reviews,reviews,WARN,17.6% of reviews carry no app version (user had uninstalled or hid it); version charts use the rest
+Review text present,reviews,PASS,0 empty texts
+Reviews in non-Latin scripts,reviews,PASS,"3.9% written in other scripts (Arabic, Bengali, Kannada...); English rules miss them, so theme shares are a floor"
+Review versions no newer than the store listing,reviews x apps,WARN,"Music and Video Downloader (17 reviews on a build newer than the listed 1.0.83); PDF Reader, Editor & Scanner (32 reviews on a build newer than the listed 4.0.36); Edge Lighting: LED Borderlight (4 reviews on a build newer than the listed 1.8.21); GeoVPN - Super VPN Proxy (9 reviews on a build newer than the listed 5.0.0); Auto Clicker: Auto Tap & Swipe (1 reviews on a build newer than the listed 1.0.38); Phone Clone - Phone Switch (13 reviews on a build newer than the listed 1.28) - consistent with a staged rollout, so the listing version alone can mislead"
+Histogram adds up to the rating count (within 0.5%),apps,WARN,"largest gap 2.21% (Recover Deleted Messages App): the bars are the storefront's percentages scaled to the global count, so small gaps are rounding; shares are taken from the bars, totals from the count"
+Histogram average matches the shown rating (within 0.025),apps,PASS,"largest difference 0.021 (Auto Clicker: Auto Tap & Swipe, 1,631 ratings)"
+Install estimate sits inside its public bucket,apps,PASS,all estimates inside their bucket
+Apps with 10K+ installs show a rating,apps,WARN,"Edge Lighting: LED Borderlight (10,000,000+), AI Photo Enhancer & Face Swap (100,000+), PDF Reader, Editor & Viewer (100,000+), Smart IPTV Player & Online TV (100,000+), Translate:Languages Translator (50,000+), AI Face Swap & Photo Generator (50,000+), TV Cast - Screen Mirroring (50,000+), Smart Printer: Mobile Print (10,000+) show no US rating; ratings are now shown per country, so these need a check in their main markets"
+Listing shows a support email,apps,WARN,"11 of 28 listings returned no email: Music and Video Downloader, Edge Lighting: LED Borderlight, Music Player & MP3 Player, Recover Deleted Messages App, Phone Clone - Phone Switch, Music Player - MP3 Player..."
+App titles are unique,apps,WARN,"'TV Cast - Screen Mirroring' is used by two different packages; all joins use the package name, never the title"
+One app = one title across storefronts,storefronts,WARN,"PDF Reader is listed under 2 titles (PDF Reader, Editor & Scanner / PDF Reader, Editor, Converter) - another reason to key on package"
+Star histograms can be added across storefronts,storefronts,INFO,"same rating count (173,062) in US, GB, PK and AE but a different star mix in each: the store scales a country's mix to the global count, so never sum histograms across countries"
